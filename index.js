@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 require("dotenv").config();
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const port = process.env.PORT || 3000;
 
 // middleware
@@ -22,16 +22,28 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-
     const queriesCollection = client.db("queriesDB").collection("queries");
 
+    // post queries
     app.post("/queries", async (req, res) => {
       const query = req.body;
       const result = await queriesCollection.insertOne(query);
       res.send(result);
     });
 
-    
+    // get queries
+    app.get("/queries", async (req, res) => {
+      const email = req.query.email;
+      if (!email) return res.status(400).send({ message: "Email required" });
+
+      const result = await queriesCollection
+        .find({ email })
+        .sort({ createdAt: -1 })
+        .toArray();
+      res.send(result);
+    });
+
+   
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
