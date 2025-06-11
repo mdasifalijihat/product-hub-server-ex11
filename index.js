@@ -136,6 +136,28 @@ async function run() {
       }
     });
 
+    
+    // GET: All recommendations 
+    app.get("/recommendations/for-my-queries", async (req, res) => {
+      try {
+        const email = req.query.email;
+        if (!email) return res.status(400).send({ message: "Email required" });
+
+        const recommendations = await recommendationCollection
+          .find({
+            userEmail: email, 
+            recommenderEmail: { $ne: email },
+          })
+          .sort({ createdAt: -1 })
+          .toArray();
+
+        res.send(recommendations);
+      } catch (error) {
+        console.error("Error fetching recommendations for your queries", error);
+        res.status(500).send({ message: "Server error while fetching data." });
+      }
+    });
+
 
 
 
