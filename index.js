@@ -116,6 +116,26 @@ async function run() {
       }
     });
 
+     // GET: My recommendations by current user email
+    app.get("/my-recommendations", async (req, res) => {
+      try {
+        const email = req.query.email;
+        if (!email) return res.status(400).send({ message: "Email required" });
+
+        const result = await recommendationCollection
+          .find({ recommenderEmail: email })
+          .sort({ createdAt: -1 })
+          .toArray();
+
+        res.send(result);
+      } catch (error) {
+        console.error(error);
+        res
+          .status(500)
+          .send({ message: "Failed to fetch your recommendations." });
+      }
+    });
+
 
 
 
