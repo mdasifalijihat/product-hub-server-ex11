@@ -23,6 +23,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const queriesCollection = client.db("queriesDB").collection("queries");
+    
 
     // post queries
     app.post("/queries", async (req, res) => {
@@ -33,17 +34,46 @@ async function run() {
 
     // get queries
     app.get("/queries", async (req, res) => {
-      const email = req.query.email;
-      if (!email) return res.status(400).send({ message: "Email required" });
+      try {
+        const email = req.query.email;
+        const query = email ? { email } : {};
+        const result = await queriesCollection
+          .find(query)
+          .sort({ createdAt: -1 })
+          .toArray();
+        res.send(result);
+      } catch (error) {
+        res.status(500).send({ message: "Error fetching queries", error });
+      }
+    });
 
-      const result = await queriesCollection
-        .find({ email })
-        .sort({ createdAt: -1 })
-        .toArray();
+    // get by id
+    app.get("/queries/:id", async (req, res) => {
+      const id = req.params.id;
+      const result = await queriesCollection.findOne({ _id: new ObjectId(id) });
       res.send(result);
     });
 
-   
+    // update q query
+    app.put("/queries/:id", async (req, res) => {
+      const id = req.params.id;
+      const updateQuery = req.body;
+      const result = await queriesCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updateQuery }
+      );
+      res.send(result);
+    });
+
+    // app.delete
+    app.delete("/queries/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await queriesCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
