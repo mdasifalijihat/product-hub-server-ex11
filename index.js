@@ -97,6 +97,26 @@ async function run() {
       }
     });
 
+    // GET: Get recommendations for a specific query
+    app.get("/recommendations", async (req, res) => {
+      try {
+        const queryId = req.query.queryId;
+        if (!queryId)
+          return res.status(400).send({ message: "Query ID is required" });
+
+        const recommendations = await recommendationCollection
+          .find({ queryId })
+          .sort({ createdAt: -1 })
+          .toArray();
+
+        res.send(recommendations);
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Failed to fetch recommendations." });
+      }
+    });
+
+
 
 
 
