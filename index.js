@@ -23,7 +23,9 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     const queriesCollection = client.db("queriesDB").collection("queries");
-    
+    const recommendationCollection = client
+      .db("queriesDB")
+      .collection("recommendations");
 
     // post queries
     app.post("/queries", async (req, res) => {
@@ -73,7 +75,31 @@ async function run() {
       res.send(result);
     });
 
-    
+
+    // POST: Add a recommendation
+    app.post("/recommendations", async (req, res) => {
+      try {
+        const recommendation = req.body;
+        const result = await recommendationCollection.insertOne(recommendation);
+
+        // Increment recommendationCount for the query
+        await queriesCollection.updateOne(
+          { _id: new ObjectId(recommendation.queryId) },
+          { $inc: { recommendationCount: 1 } }
+        );
+
+        res.send({ success: true, insertedId: result.insertedId });
+      } catch (error) {
+        console.error(error);
+        res
+          .status(500)
+          .send({ success: false, message: "Failed to add recommendation." });
+      }
+    });
+
+
+
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
