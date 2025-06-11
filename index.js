@@ -158,6 +158,34 @@ async function run() {
       }
     });
 
+     // DELETE: Delete a recommendation
+    app.delete("/recommendations/:id", async (req, res) => {
+      try {
+        const id = req.params.id;
+        const recommendation = await recommendationCollection.findOne({
+          _id: new ObjectId(id),
+        });
+        if (!recommendation)
+          return res.status(404).send({ message: "Recommendation not found" });
+
+        const deleteResult = await recommendationCollection.deleteOne({
+          _id: new ObjectId(id),
+        });
+
+        if (deleteResult.deletedCount > 0) {
+          await queriesCollection.updateOne(
+            { _id: new ObjectId(recommendation.queryId) },
+            { $inc: { recommendationCount: -1 } }
+          );
+        }
+
+        res.send({ success: true });
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Failed to delete recommendation." });
+      }
+    });
+
 
 
 
