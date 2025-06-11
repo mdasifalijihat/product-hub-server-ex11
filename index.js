@@ -30,6 +30,7 @@ async function run() {
     // post queries
     app.post("/queries", async (req, res) => {
       const query = req.body;
+      query.createdAt = new Date();
       const result = await queriesCollection.insertOne(query);
       res.send(result);
     });
